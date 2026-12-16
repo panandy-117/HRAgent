@@ -187,7 +187,7 @@ def create_app(server_url: Optional[str] = None, backend: Optional[str] = None, 
         history = [t.model_dump() for t in req.history]
         return await agent.run(req.message, req.employee_id.upper() if req.employee_id else None, history)
 
-    @app.get("/health")
+    @app.api_route("/health", methods=["GET", "HEAD"])
     async def health() -> JSONResponse:
         mcp = await hub.ping()
         ok = mcp["connected"]
@@ -238,7 +238,7 @@ def create_app(server_url: Optional[str] = None, backend: Optional[str] = None, 
                  "parameters": list(t.input_schema.get("properties", {})), "required": t.input_schema.get("required", [])}
                 for t in (c.tools if c else [])]
 
-    @app.get("/", include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     async def index() -> FileResponse:
         return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
 
