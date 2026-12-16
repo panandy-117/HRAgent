@@ -1,0 +1,14 @@
+# Render Blueprint: New + > Blueprint, or set the same values by hand in a Web Service.
+services:
+  - type: web
+    name: hr-policy-assistant
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m policy_rag.web          # binds 0.0.0.0:$PORT automatically
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: AGENT_BACKEND
+        value: offline                               # set to auto and add ANTHROPIC_API_KEY to use Claude
