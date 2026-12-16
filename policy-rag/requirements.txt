@@ -1,0 +1,7 @@
+pdfplumber>=0.11      # PDF ingestion (poppler's pdftotext is used only by one test)
+mcp>=2,<3             # MCP server + client (this code targets the 2.x API: MCPServer, Client)
+anthropic>=0.40       # optional: real generation / Claude tool-use agent when ANTHROPIC_API_KEY is set
+pytest>=8
+fastapi>=0.115     # web app
+uvicorn>=0.30      # ASGI server for the web app
+httpx>=0.27        # used by the web tests (FastAPI TestClient)

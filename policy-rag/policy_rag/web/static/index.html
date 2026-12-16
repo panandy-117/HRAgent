@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR Policy Assistant</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1d2428; --muted: #5d6870; --line: #dcd9d0;
+    --accent: #1f5f5b; --accent-ink: #ffffff; --user: #e3efed; --warn: #8a5a00; --bad: #a12b2b; --good: #1d7a46;
+    --code: #efede6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14181a; --panel: #1b2124; --ink: #e8ecee; --muted: #9aa6ad; --line: #2c353a;
+            --accent: #4fb3aa; --accent-ink: #0c1c1b; --user: #1f3a38; --warn: #e0b04a; --bad: #ef7b7b; --good: #5fcf90; --code: #232b2f; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { max-width: 860px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; padding: 0 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 14px 0 10px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 1.15rem; margin: 0; letter-spacing: .01em; }
+  h1 small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+  select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 220px; }
+  #health { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; background: var(--panel); }
+  #health i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  #health.ok i { background: var(--good); } #health.bad i { background: var(--bad); }
+  main { flex: 1; overflow-y: auto; padding: 16px 0; scroll-behavior: smooth; }
+  .empty { color: var(--muted); }
+  .empty h2 { color: var(--ink); font-size: 1.05rem; margin: 8px 0 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font: inherit; font-size: .88rem; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); }
+  .msg { margin: 0 0 16px; display: flex; flex-direction: column; }
+  .msg.user { align-items: flex-end; }
+  .bubble { max-width: 100%; border-radius: 14px; padding: 10px 14px; border: 1px solid var(--line); background: var(--panel); overflow-wrap: anywhere; }
+  .user .bubble { background: var(--user); border-color: transparent; max-width: 85%; white-space: pre-wrap; }
+  .bubble p { margin: 0 0 6px; } .bubble p:last-child { margin-bottom: 0; }
+  .bubble ul { margin: 4px 0 8px; padding-left: 20px; } .bubble li { margin: 3px 0; }
+  .bubble pre { margin: 6px 0; padding: 8px 10px; background: var(--code); border-radius: 8px; white-space: pre-wrap; font: .85rem/1.45 ui-monospace, Menlo, monospace; }
+  .tag { display: inline-block; font-size: .75rem; border-radius: 6px; padding: 1px 7px; margin-bottom: 6px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.refused { color: var(--warn); border-color: var(--warn); }
+  details { margin-top: 6px; font-size: .86rem; }
+  summary { cursor: pointer; color: var(--muted); padding: 2px 0; }
+  .cite { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 6px 0; background: var(--code); border-radius: 0 8px 8px 0; }
+  .cite b { font-weight: 600; } .cite .kind { color: var(--muted); font-size: .75rem; margin-left: 6px; }
+  .cite q { display: block; color: var(--muted); quotes: "\201C" "\201D"; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: .82rem; }
+  td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.tool { font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+  .args { color: var(--muted); font-family: ui-monospace, Menlo, monospace; font-size: .78rem; overflow-wrap: anywhere; }
+  .fail { color: var(--bad); }
+  .meta { color: var(--muted); font-size: .75rem; margin-top: 4px; }
+  .typing { color: var(--muted); font-style: italic; }
+  form { display: flex; gap: 8px; padding: 10px 0 14px; border-top: 1px solid var(--line); }
+  textarea { flex: 1; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: none; min-height: 46px; max-height: 140px; }
+  textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.send { font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 0 18px; cursor: pointer; }
+  button.send:disabled { opacity: .5; cursor: default; }
+  footer { color: var(--muted); font-size: .72rem; padding-bottom: 10px; }
+  @media (max-width: 520px) { .app { padding: 0 12px; } .user .bubble { max-width: 94%; } td.tool { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>HR Policy Assistant <small>Answers from the Employee HR Policy Manual, with cited sources</small></h1>
+    <div class="controls">
+      <label>Signed in as
+        <select id="emp" aria-label="Signed-in employee (demo identity)"><option value="">Nobody (policy questions only)</option></select>
+      </label>
+      <span id="health" title="Checking…"><i></i><span>checking…</span></span>
+    </div>
+  </header>
+
+  <main id="log" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2>Ask about HR policy or a workflow</h2>
+      Policy answers cite the manual. Choose an employee above to use mock records (PTO balance, benefits), compliance checks, tickets and email drafts.
+      <div class="chips" id="chips"></div>
+    </div>
+  </main>
+
+  <form id="form" autocomplete="off">
+    <textarea id="msg" rows="1" maxlength="2000" placeholder="Ask a question…" aria-label="Your question"></textarea>
+    <button class="send" id="send" type="submit">Send</button>
+  </form>
+  <footer>Demo data is fictional. Tool calls are made through an MCP server. Not legal advice; “Recommendations” are suggestions, not company policy.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const log = $("log"), msg = $("msg"), send = $("send"), emp = $("emp");
+let history = [];
+let busy = false;
+
+const EXAMPLES = [
+  ["How many PTO days do I accrue and what is the carryover limit?", ""],
+  ["I'm expecting a baby. What leave can I take, and am I eligible for benefits?", "E1001"],
+  ["Can I work from my parents' house in another state for two weeks?", "E1001"],
+  ["What is my PTO balance, and can I take 5 days off next month?", "E1004"],
+  ["Open a ticket and draft an email to HR about my health coverage.", "E1002"],
+  ["What is the capital of France?", ""],
+];
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+/* Minimal, safe renderer: everything is HTML-escaped first; only **bold**, "- " lists and indented blocks are re-added. */
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"); }
+function renderAnswer(text) {
+  const out = []; let list = false, pre = [];
+  const closeList = () => { if (list) { out.push("</ul>"); list = false; } };
+  const flushPre = () => { if (pre.length) { out.push("<pre>" + esc(pre.join("\n")) + "</pre>"); pre = []; } };
+  for (const line of text.split("\n")) {
+    if (/^ {4}/.test(line)) { closeList(); pre.push(line.slice(4)); continue; }
+    flushPre();
+    if (/^\s*[-•]\s+/.test(line)) { if (!list) { out.push("<ul>"); list = true; } out.push("<li>" + inline(line.replace(/^\s*[-•]\s+/, "")) + "</li>"); }
+    else if (!line.trim()) { closeList(); }
+    else { closeList(); out.push("<p>" + inline(line) + "</p>"); }
+  }
+  closeList(); flushPre();
+  return out.join("");
+}
+
+function addUser(text) {
+  $("empty")?.remove();
+  const m = el("div", "msg user"); m.append(el("div", "bubble", text)); log.append(m); scroll();
+}
+function scroll() { log.scrollTop = log.scrollHeight; }
+
+function addBot(data) {
+  const m = el("div", "msg bot"); const b = el("div", "bubble");
+  if (data.status && data.status.startsWith("refused")) b.append(el("span", "tag refused", data.status === "refused_privacy" ? "Declined: other employees' records" : "Outside the HR policy manual"));
+  const body = el("div"); body.innerHTML = renderAnswer(data.answer || ""); b.append(body);
+
+  if (data.citations && data.citations.length) {
+    const d = el("details"); d.append(el("summary", null, `Sources (${data.citations.length})`));
+    for (const c of data.citations) {
+      const x = el("div", "cite"); const t = el("b", null, c.cite); x.append(t, el("span", "kind", c.kind === "quote" ? "verbatim evidence" : "retrieved passage"));
+      x.append(el("q", null, c.snippet)); d.append(x);
+    }
+    b.append(d);
+  }
+  if (data.tool_calls) {
+    const d = el("details"); d.append(el("summary", null, `Tool calls via MCP (${data.tool_calls.length})`));
+    if (data.tool_calls.length) {
+      const t = el("table"); const h = el("tr"); ["#", "Tool", "Result", "ms"].forEach(x => h.append(el("th", null, x))); t.append(h);
+      for (const c of data.tool_calls) {
+        const r = el("tr"); r.append(el("td", null, String(c.step)));
+        const tool = el("td"); tool.append(el("div", "tool", c.tool), el("div", "args", Object.entries(c.args).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", "))); r.append(tool);
+        r.append(el("td", c.ok ? "" : "fail", c.summary)); r.append(el("td", null, String(c.ms))); t.append(r);
+      }
+      d.append(t);
+    } else d.append(el("div", "meta", "No tools were called."));
+    b.append(d);
+  }
+  b.append(el("div", "meta", `${data.backend} · ${data.elapsed_ms} ms`));
+  m.append(b); log.append(m); m.scrollIntoView({ block: "start" });
+}
+function addError(text) { const m = el("div", "msg bot"); const b = el("div", "bubble fail", text); m.append(b); log.append(m); scroll(); }
+
+async function ask(text) {
+  if (busy || !text.trim()) return;
+  busy = true; send.disabled = true; addUser(text); msg.value = ""; grow();
+  const wait = el("div", "msg bot"); wait.append(el("div", "bubble typing", "Looking through the policy manual…")); log.append(wait); scroll();
+  try {
+    const r = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, employee_id: emp.value || null, history: history.slice(-10) }) });
+    const data = await r.json().catch(() => ({}));
+    wait.remove();
+    if (!r.ok) { addError(r.status === 422 ? "That message could not be sent (it must be 1–2000 characters)." : (data.detail || "Something went wrong.") + ` (HTTP ${r.status})`); }
+    else { addBot(data); history.push({ role: "user", content: text }, { role: "assistant", content: data.answer }); }
+  } catch (e) { wait.remove(); addError("Could not reach the server."); }
+  busy = false; send.disabled = false; msg.focus(); refreshHealth();
+}
+
+function grow() { msg.style.height = "auto"; msg.style.height = Math.min(msg.scrollHeight, 140) + "px"; }
+msg.addEventListener("input", grow);
+msg.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); } });
+$("form").addEventListener("submit", (e) => { e.preventDefault(); ask(msg.value); });
+emp.addEventListener("change", () => { history = []; });
+
+for (const [q, who] of EXAMPLES) {
+  const b = el("button", "chip", q); b.type = "button";
+  b.addEventListener("click", () => { emp.value = who; if (emp.value !== who) emp.value = ""; ask(q); });
+  $("chips").append(b);
+}
+
+async function refreshHealth() {
+  const h = $("health");
+  try {
+    const r = await fetch("/health"); const d = await r.json();
+    const ok = d.status === "ok";
+    h.className = ok ? "ok" : "bad";
+    h.lastElementChild.textContent = ok ? `MCP connected · ${d.mcp.tools} tools` : "MCP unavailable";
+    h.title = JSON.stringify(d, null, 2);
+  } catch { h.className = "bad"; h.lastElementChild.textContent = "server unreachable"; }
+}
+(async () => {
+  try { const list = await (await fetch("/employees")).json();
+    for (const e of list) { const o = el("option", null, `${e.name} (${e.employee_id})`); o.value = e.employee_id; emp.append(o); } } catch {}
+  refreshHealth(); setInterval(refreshHealth, 30000); msg.focus();
+})();
+</script>
+</body>
+</html>

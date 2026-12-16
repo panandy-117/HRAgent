@@ -1,0 +1,150 @@
+{
+  "_note": "Hand-written reference answers showing the target output of the prompt in policy_rag/prompting.py. They are NOT model output. tests/test_policy_rag.py runs each one through retrieval + validation to prove every quote and number is supported by the retrieved chunks.",
+  "answers": [
+    {
+      "question": "How many hours of PTO do I accrue per pay period after 4 years of service?",
+      "answer": {
+        "status": "answered",
+        "summary": "With 4 years of service you fall in the 3-to-5-year band, which accrues 6.67 hours of PTO per semi-monthly pay period (160 hours, or 20 days, a year).",
+        "claims": [
+          {"type": "policy_fact",
+           "text": "For 3 to 5 years of service, annual PTO is 160 hours (20 days), accruing 6.67 hours per semi-monthly pay period.",
+           "citations": [{"chunk_id": "HRM-01#overview", "quote": "Years of service: 3 to 5 | Annual PTO: 160 hours (20 days) | Accrual per semi-monthly pay period: 6.67 hours"}]},
+          {"type": "policy_fact",
+           "text": "Full-time employees accrue PTO from their first day, at a rate set by years of service.",
+           "citations": [{"chunk_id": "HRM-01#overview", "quote": "Full-time employees accrue paid time off (PTO) from their first day, at a rate set by years of service"}]},
+          {"type": "policy_fact",
+           "text": "Part-time employees accrue PTO in proportion to their scheduled hours.",
+           "citations": [{"chunk_id": "HRM-01#eligibility", "quote": "Part-time employees accrue PTO in proportion to their scheduled hours"}]},
+          {"type": "recommendation",
+           "text": "Placing 4 years of service in the 3-to-5 band is my reading of the table; confirm your exact service date and accrual rate in the HR system.",
+           "citations": []}
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "question": "I'm a new full-time remote hire starting next month. When do my health benefits start, how many days of PTO will I get in my first year, what equipment will I receive, and can I work from my parents' house in another state for two weeks?",
+      "answer": {
+        "status": "partial",
+        "summary": "Health coverage starts the first of the month after your start date, PTO accrues from day one, and you get standard remote equipment before you start. Two weeks in another state is not more than 10 business days, so the HR-approval rule does not obviously apply, but the manual says nothing specific about a relative's home.",
+        "claims": [
+          {"type": "policy_fact",
+           "text": "Full-time health, dental and vision coverage starts the first of the month after your start date.",
+           "citations": [{"chunk_id": "HRM-05#overview", "quote": "starting the first of the month after their start date"}]},
+          {"type": "policy_fact",
+           "text": "Full-time employees accrue PTO from their first day.",
+           "citations": [{"chunk_id": "HRM-01#overview", "quote": "Full-time employees accrue paid time off (PTO) from their first day"}]},
+          {"type": "policy_fact",
+           "text": "With less than 3 years of service, annual PTO is 120 hours (15 days), accruing 5.00 hours per semi-monthly pay period.",
+           "citations": [{"chunk_id": "HRM-01#overview", "quote": "Years of service: Less than 3 | Annual PTO: 120 hours (15 days) | Accrual per semi-monthly pay period: 5.00 hours"}]},
+          {"type": "policy_fact",
+           "text": "Remote and hybrid employees get a laptop, charger, headset and security key or authenticator access, plus an external monitor, keyboard and mouse.",
+           "citations": [{"chunk_id": "HRM-08#overview", "quote": "Role type: Remote and hybrid employees | Standard equipment: The above, plus an external monitor, keyboard and mouse"},
+                         {"chunk_id": "HRM-08#overview", "quote": "Laptop, charger, headset, security key or authenticator access"}]},
+          {"type": "policy_fact",
+           "text": "Remote hires receive their equipment before their start date.",
+           "citations": [{"chunk_id": "HRM-07#remote-hires", "quote": "Remote employees receive equipment before their start date"}]},
+          {"type": "policy_fact",
+           "text": "Employees work from the address on file; working from a different state or country for more than 10 consecutive business days needs advance HR approval.",
+           "citations": [{"chunk_id": "HRM-03#work-location", "quote": "Employees work from the address on file"},
+                         {"chunk_id": "HRM-03#work-location", "quote": "Working from a different state or country for more than 10 consecutive business days requires advance approval from HR"}]},
+          {"type": "recommendation",
+           "text": "My reading: two weeks is 10 business days, which is not more than 10 consecutive business days, so the manual's HR-approval trigger would not be met. Because it is exactly at the limit and the manual does not address a relative's home, confirm with HR before you go.",
+           "citations": []},
+          {"type": "recommendation",
+           "text": "PTO accrues each pay period, so the annual figure is the full-year rate, not what you will have on day one.",
+           "citations": []}
+        ],
+        "gaps": ["The manual does not say how many PTO hours you will have accrued by a given date, or whether working from a family member's home needs separate approval."]
+      }
+    },
+    {
+      "question": "My wife and I are expecting a baby. How much paid leave can each of us take, when can I use it, do we keep our health coverage, and can I combine it with PTO or FMLA?",
+      "answer": {
+        "status": "partial",
+        "summary": "Each parent gets 12 weeks of paid parental leave at 100% of base pay once a full-time employee has 90 days of service, and health coverage continues during leave. FMLA may run with parental leave or PTO; the manual does not say whether PTO can be added on top.",
+        "claims": [
+          {"type": "policy_fact",
+           "text": "Parental leave is 12 weeks for the birth or adoption of a child, for each parent, paid at 100% of base pay.",
+           "citations": [{"chunk_id": "HRM-09#overview", "quote": "12 weeks for the birth or adoption of a child, for each parent"},
+                         {"chunk_id": "HRM-09#overview", "quote": "Paid at 100% of base pay"}]},
+          {"type": "policy_fact",
+           "text": "Full-time employees are eligible for parental leave after 90 days of service.",
+           "citations": [{"chunk_id": "HRM-09#eligibility", "quote": "Full-time employees are eligible for parental leave after 90 days of service"}]},
+          {"type": "policy_fact",
+           "text": "The Company continues health coverage during FMLA and paid leave on the same terms as for active employees, and employees pay their usual share of premiums.",
+           "citations": [{"chunk_id": "HRM-09#benefits-during-leave", "quote": "The Company continues health coverage during FMLA and paid leave on the same terms as for active employees"},
+                         {"chunk_id": "HRM-09#benefits-during-leave", "quote": "Employees pay their usual share of premiums"}]},
+          {"type": "policy_fact",
+           "text": "FMLA is up to 12 weeks in a 12-month period, unpaid, and may run with PTO, sick or parental leave.",
+           "citations": [{"chunk_id": "HRM-09#overview", "quote": "Up to 12 weeks in a 12-month period"},
+                         {"chunk_id": "HRM-09#overview", "quote": "Unpaid; may run with PTO, sick or parental leave"}]},
+          {"type": "policy_fact",
+           "text": "FMLA applies after 12 months of service and 1,250 hours worked in the previous 12 months, at locations with 50 or more employees within 75 miles.",
+           "citations": [{"chunk_id": "HRM-09#eligibility", "quote": "FMLA applies after 12 months of service and 1,250 hours worked in the previous 12 months, at locations with 50 or more employees within 75 miles"}]},
+          {"type": "policy_fact",
+           "text": "A birth or adoption is a qualifying life event that allows a change in coverage outside open enrollment, and the change must be requested within 30 days of the event.",
+           "citations": [{"chunk_id": "HRM-05#enrollment", "quote": "you may change coverage only after a qualifying life event, such as marriage, birth or adoption of a child"},
+                         {"chunk_id": "HRM-05#enrollment", "quote": "you must request the change within 30 days of the event"}]},
+          {"type": "policy_fact",
+           "text": "Where a law gives more than this policy, the law applies.",
+           "citations": [{"chunk_id": "HRM-09#overview", "quote": "Where a law gives more than this policy, the law applies"}]},
+          {"type": "recommendation",
+           "text": "Each of you should check your own eligibility dates, since the 90-day and FMLA service requirements are measured per employee, and ask HR how parental leave and FMLA would be scheduled together.",
+           "citations": []},
+          {"type": "recommendation",
+           "text": "If you want to add PTO before or after parental leave, ask HR first; the manual only says FMLA may run with PTO.",
+           "citations": []}
+        ],
+        "gaps": ["The manual does not say whether PTO can be taken in addition to parental leave, or whether the two parents' leave must be taken together or within a set window."]
+      }
+    },
+    {
+      "question": "What percentage does the company match on my 401k?",
+      "answer": {
+        "status": "partial",
+        "summary": "The manual says there is a 401(k) with a Company match, but it does not give the match percentage.",
+        "claims": [
+          {"type": "policy_fact",
+           "text": "The retirement benefit is a 401(k) with a Company match, subject to plan vesting rules.",
+           "citations": [{"chunk_id": "HRM-05#overview", "quote": "401(k) with a Company match, subject to plan vesting rules"}]},
+          {"type": "policy_fact",
+           "text": "Plan documents control if they differ from the manual's summary.",
+           "citations": [{"chunk_id": "HRM-05#overview", "quote": "Plan documents control if they differ from this summary"}]},
+          {"type": "recommendation",
+           "text": "Check the 401(k) plan documents or ask HR for the match rate and vesting schedule.",
+           "citations": []}
+        ],
+        "gaps": ["The match percentage and vesting schedule are not stated in the manual."]
+      }
+    },
+    {
+      "question": "What approvals are needed?",
+      "answer": {
+        "status": "answered",
+        "summary": "In the Expenses policy, most travel and client expenses need manager approval before you spend; larger reports need department-head approval too.",
+        "claims": [
+          {"type": "policy_fact",
+           "text": "Airfare and lodging need manager approval before booking.",
+           "citations": [{"chunk_id": "HRM-04#overview", "quote": "Expense type: Airfare | Guideline: Economy class, booked at least 14 days ahead when possible | Approval needed: Manager, before booking"},
+                         {"chunk_id": "HRM-04#overview", "quote": "Expense type: Lodging | Guideline: Standard business room at a reasonable rate | Approval needed: Manager, before booking"}]},
+          {"type": "policy_fact",
+           "text": "Client meals and entertainment need manager approval, with attendee names and purpose.",
+           "citations": [{"chunk_id": "HRM-04#overview", "quote": "Approval needed: Manager, with attendee names and purpose"}]},
+          {"type": "policy_fact",
+           "text": "Software and subscriptions need approval from the manager and IT before purchase.",
+           "citations": [{"chunk_id": "HRM-04#overview", "quote": "Approval needed: Manager and IT, before purchase"}]},
+          {"type": "policy_fact",
+           "text": "Managers approve expenses up to $1,000 per report; reports above $1,000 also need department-head approval.",
+           "citations": [{"chunk_id": "HRM-04#approval-limits", "quote": "Managers approve expenses up to $1,000 per report. Reports above $1,000 also need approval from the department head"}]},
+          {"type": "policy_fact",
+           "text": "Meals while traveling, ground transportation and personal vehicle mileage need no advance approval, but need receipts or a mileage log.",
+           "citations": [{"chunk_id": "HRM-04#overview", "quote": "Expense type: Meals while traveling | Guideline: Up to $75 per day | Approval needed: None, with receipts"},
+                         {"chunk_id": "HRM-04#overview", "quote": "Approval needed: None, with a mileage log"}]}
+        ],
+        "gaps": []
+      }
+    }
+  ]
+}

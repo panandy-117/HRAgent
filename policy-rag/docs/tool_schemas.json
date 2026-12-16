@@ -1,0 +1,483 @@
+[
+  {
+    "name": "search_policy_documents",
+    "description": "Search the Employee HR Policy Manual (RAG index: query rewriting, BM25, reranking). Returns the best-matching\nsections with their full text, chunk_id and citation. Returns in_scope=false (and no results) for questions the\nmanual does not cover, and blocks prompt-injection or legal-advice requests.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Natural-language question or keywords. Compound questions are split into sub-queries automatically.",
+          "minLength": 3,
+          "title": "Query",
+          "type": "string"
+        },
+        "top_k": {
+          "default": 5,
+          "description": "Number of policy sections to return (compound questions may return more, up to 12)",
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Top K",
+          "type": "integer"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Restrict to one policy, e.g. 'HRM-03' (Remote Work)",
+          "title": "Policy Id"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "enum": [
+                "Time off",
+                "Work arrangements",
+                "Finance",
+                "Benefits",
+                "Security",
+                "Conduct",
+                "Onboarding"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Restrict to a policy category",
+          "title": "Category"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "search_policy_documentsArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "get_policy_section",
+    "description": "Fetch the full text and metadata of one policy section by id, or list a policy's sections.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "chunk_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Exact section id from a search result, e.g. 'HRM-03#work-location'",
+          "title": "Chunk Id"
+        },
+        "policy_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Policy id such as 'HRM-09'. Without 'section', returns that policy's table of contents",
+          "title": "Policy Id"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Section label (or part of it) within policy_id, e.g. 'Work location'",
+          "title": "Section"
+        }
+      },
+      "title": "get_policy_sectionArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "lookup_employee_profile",
+    "description": "MOCK DATA. Employee profile: title, department, manager, employment type, start date, work arrangement and state,\ncompleted years and days of service.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "employee_id": {
+          "description": "Employee ID in the mock HR system, e.g. 'E1001'",
+          "pattern": "^[Ee]\\d{4}$",
+          "title": "Employee Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "employee_id"
+      ],
+      "title": "lookup_employee_profileArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "check_pto_balance",
+    "description": "MOCK DATA + POLICY. PTO balance from the mock HR system, with the accrual rate, annual hours and accrual cap read from\nthe manual's PTO policy (with verbatim evidence). Optionally projects the balance to a date (an estimate).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "employee_id": {
+          "description": "Employee ID in the mock HR system, e.g. 'E1001'",
+          "pattern": "^[Ee]\\d{4}$",
+          "title": "Employee Id",
+          "type": "string"
+        },
+        "projection_date": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional YYYY-MM-DD to estimate the balance on that date",
+          "title": "Projection Date"
+        }
+      },
+      "required": [
+        "employee_id"
+      ],
+      "title": "check_pto_balanceArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "lookup_benefits_status",
+    "description": "MOCK DATA + POLICY. Benefit elections on file, which benefits the employee is eligible for under the manual\n(by employment type and scheduled hours), when coverage starts and the new-hire enrollment deadline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "employee_id": {
+          "description": "Employee ID in the mock HR system, e.g. 'E1001'",
+          "pattern": "^[Ee]\\d{4}$",
+          "title": "Employee Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "employee_id"
+      ],
+      "title": "lookup_benefits_statusArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "create_mock_hr_ticket",
+    "description": "MOCK OPERATION (write). Create an HR ticket in a local mock ticket store (a JSON file). Only call when the user\nasks to open / file / raise a ticket. No real system is contacted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "employee_id": {
+          "description": "Employee ID in the mock HR system, e.g. 'E1001'",
+          "pattern": "^[Ee]\\d{4}$",
+          "title": "Employee Id",
+          "type": "string"
+        },
+        "category": {
+          "description": "Ticket category",
+          "enum": [
+            "benefits",
+            "pto",
+            "leave",
+            "remote_work",
+            "expenses",
+            "equipment",
+            "conduct",
+            "other"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "summary": {
+          "description": "One-line summary",
+          "maxLength": 200,
+          "minLength": 5,
+          "title": "Summary",
+          "type": "string"
+        },
+        "details": {
+          "default": "",
+          "description": "Longer description",
+          "maxLength": 2000,
+          "title": "Details",
+          "type": "string"
+        },
+        "priority": {
+          "default": "normal",
+          "description": "Priority",
+          "enum": [
+            "low",
+            "normal",
+            "high"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "policy_refs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chunk_ids of relevant policy sections, e.g. ['HRM-05#enrollment']",
+          "title": "Policy Refs"
+        }
+      },
+      "required": [
+        "employee_id",
+        "category",
+        "summary"
+      ],
+      "title": "create_mock_hr_ticketArguments"
+    },
+    "annotations": {
+      "read_only_hint": false,
+      "destructive_hint": false,
+      "idempotent_hint": false,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "draft_hr_email",
+    "description": "MOCK OPERATION. Draft (never send) an email from the employee to their manager, HR or the benefits team,\noptionally citing policy sections. Only call when the user asks for an email draft.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "employee_id": {
+          "description": "Employee ID in the mock HR system, e.g. 'E1001'",
+          "pattern": "^[Ee]\\d{4}$",
+          "title": "Employee Id",
+          "type": "string"
+        },
+        "recipient": {
+          "description": "Who the email is to",
+          "enum": [
+            "manager",
+            "hr",
+            "benefits"
+          ],
+          "title": "Recipient",
+          "type": "string"
+        },
+        "topic": {
+          "description": "Subject / topic of the email",
+          "maxLength": 120,
+          "minLength": 5,
+          "title": "Topic",
+          "type": "string"
+        },
+        "key_points": {
+          "description": "Facts and questions to include, one per bullet",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Key Points",
+          "type": "array"
+        },
+        "policy_refs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "chunk_ids to cite in the email, e.g. ['HRM-03#work-location']",
+          "title": "Policy Refs"
+        },
+        "tone": {
+          "default": "professional",
+          "description": "Tone",
+          "enum": [
+            "professional",
+            "friendly",
+            "formal"
+          ],
+          "title": "Tone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "employee_id",
+        "recipient",
+        "topic",
+        "key_points"
+      ],
+      "title": "draft_hr_emailArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  },
+  {
+    "name": "check_policy_compliance",
+    "description": "Check a concrete request against the manual. Thresholds are parsed from the manual text at call time and returned\nwith the verbatim quote; the verdict, 'interpretation' and 'next_steps' are suggestions, not company policy.\nVerdicts: approval_required, no_approval_trigger, manager_approval_only, notice_requirement_met /\nnotice_requirement_not_met, eligible, not_yet_eligible, unclear, insufficient_information.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "request_type": {
+          "description": "Which rule set to check the request against",
+          "enum": [
+            "remote_work_other_location",
+            "expense_report",
+            "pto_request",
+            "parental_leave",
+            "fmla"
+          ],
+          "title": "Request Type",
+          "type": "string"
+        },
+        "employee_id": {
+          "anyOf": [
+            {
+              "pattern": "^[Ee]\\d{4}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Employee ID (needed for parental_leave and fmla; enables the PTO balance cross-check)",
+          "title": "Employee Id"
+        },
+        "consecutive_business_days": {
+          "anyOf": [
+            {
+              "maximum": 260,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "remote_work_other_location: consecutive business days to work from a different state or country",
+          "title": "Consecutive Business Days"
+        },
+        "amount_usd": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "expense_report: report total in US dollars",
+          "title": "Amount Usd"
+        },
+        "consecutive_days_off": {
+          "anyOf": [
+            {
+              "maximum": 60,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "pto_request: consecutive days requested",
+          "title": "Consecutive Days Off"
+        },
+        "notice_days": {
+          "anyOf": [
+            {
+              "maximum": 365,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "pto_request: calendar days between submitting the request and the first day off",
+          "title": "Notice Days"
+        }
+      },
+      "required": [
+        "request_type"
+      ],
+      "title": "check_policy_complianceArguments"
+    },
+    "annotations": {
+      "read_only_hint": true,
+      "destructive_hint": false,
+      "idempotent_hint": true,
+      "open_world_hint": false
+    }
+  }
+]
